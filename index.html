@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoreVault — Системні блоки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --surface: #1e1e28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #5b5ef4;
+    --accent2: #7c7fff;
+    --accent-glow: rgba(91,94,244,0.25);
+    --text: #f0f0f8;
+    --text2: #9898b0;
+    --text3: #5c5c70;
+    --green: #22d4a0;
+    --green-dim: rgba(34,212,160,0.12);
+    --red: #f05a5a;
+    --gold: #f5c542;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--surface); border-radius: 3px; }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 68px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  nav { display: flex; gap: 2rem; }
+  nav a {
+    color: var(--text2); text-decoration: none;
+    font-size: 0.9rem; font-weight: 500;
+    transition: color .2s;
+    cursor: pointer;
+  }
+  nav a:hover { color: var(--text); }
+
+  .header-right { display: flex; align-items: center; gap: 1rem; }
+
+  .cart-btn {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text); padding: 8px 18px;
+    border-radius: var(--radius-sm); cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    transition: background .2s, border-color .2s;
+  }
+  .cart-btn:hover { background: var(--bg3); border-color: var(--accent); }
+
+  .cart-count {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%; width: 18px; height: 18px;
+    font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; top: -6px; right: -6px;
+    transition: transform .2s;
+  }
+  .cart-count.bump { animation: bump .25s ease; }
+  @keyframes bump {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.5); }
+    100% { transform: scale(1); }
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 100px 5vw 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(91,94,244,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-dim);
+    border: 1px solid rgba(34,212,160,0.25);
+    color: var(--green);
+    padding: 5px 14px; border-radius: 100px;
+    font-size: 0.78rem; font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; } 50% { opacity:.3; }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  h1 span { color: var(--accent2); }
+
+  .hero-desc {
+    color: var(--text2); font-size: 1.05rem; line-height: 1.7;
+    margin-bottom: 36px; max-width: 460px;
+  }
+
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff; border: none;
+    padding: 13px 28px; border-radius: var(--radius-sm);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, transform .15s;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text2); border: 1px solid var(--border2);
+    padding: 13px 28px; border-radius: var(--radius-sm);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-outline:hover { color: var(--text); border-color: var(--text3); }
+
+  /* Hero visual */
+  .hero-visual {
+    display: flex; justify-content: center; align-items: center;
+    position: relative;
+  }
+
+  .pc-card-hero {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px; padding: 28px;
+    width: 340px;
+    position: relative;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .pc-card-hero::after {
+    content: '';
+    position: absolute; inset: -1px;
+    border-radius: 21px;
+    background: linear-gradient(135deg, rgba(91,94,244,0.3), transparent 50%);
+    pointer-events: none; z-index: -1;
+  }
+
+  .pc-img-placeholder {
+    width: 100%; aspect-ratio: 4/3;
+    background: var(--bg3);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+
+  .pc-img-placeholder svg {
+    width: 120px; opacity: 0.6;
+  }
+
+  .pc-img-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(91,94,244,0.1), rgba(34,212,160,0.05));
+  }
+
+  .chip {
+    display: inline-block;
+    background: var(--accent-glow); color: var(--accent2);
+    border: 1px solid rgba(91,94,244,0.3);
+    border-radius: 100px; padding: 3px 10px;
+    font-size: 0.72rem; font-weight: 600; margin-bottom: 10px;
+  }
+
+  .hero-pc-name {
+    font-weight: 700; font-size: 1.1rem; margin-bottom: 4px;
+  }
+  .hero-pc-price {
+    color: var(--accent2); font-size: 1.4rem; font-weight: 700;
+  }
+
+  /* Floating badges */
+  .float-badge {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 0.78rem;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .float-badge.top-right { top: -20px; right: -40px; }
+  .float-badge.bottom-left { bottom: -16px; left: -44px; }
+  .float-badge .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ─── STATS ─── */
+.stats-bar {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 32px 5vw;
+  background: var(--bg2);
+  display: flex;
+  justify-content: center;
+  gap: 0;
+}
+
+.stat-item {
+  flex: 1;
+  max-width: 240px;
+  text-align: center;
+  padding: 0 20px;
+  border-right: 1px solid var(--border);
+}
+
+.stat-item:last-child {
+  border-right: none;
+}
+
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.1rem, 5vw, 2.8rem);
+  font-weight: 800;
+  color: var(--accent2);           /* Головний акцентний колір */
+  line-height: 1.05;
+  margin-bottom: 6px;
+}
+
+.stat-num span { 
+  color: var(--accent2); 
+}
+
+.stat-label {
+  font-size: 0.84rem;
+  color: var(--text2);
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+  /* ─── FILTERS ─── */
+  .section { padding: 80px 5vw; max-width: 1280px; margin: 0 auto; }
+
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 40px; flex-wrap: wrap; gap: 20px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 2rem;
+  }
+
+  .filters {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    background: var(--surface); color: var(--text2);
+    border: 1px solid var(--border);
+    padding: 8px 18px; border-radius: 100px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.83rem; font-weight: 500;
+    cursor: pointer; transition: all .2s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active {
+    background: var(--accent); color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ─── PRODUCTS ─── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s, transform .2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .product-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-4px);
+  }
+
+  .product-badge {
+    position: absolute; top: 14px; left: 14px; z-index: 2;
+    padding: 4px 10px; border-radius: 100px;
+    font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .badge-hot { background: rgba(240,90,90,0.2); color: var(--red); border: 1px solid rgba(240,90,90,0.25); }
+  .badge-new { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,212,160,0.25); }
+  .badge-sale { background: rgba(245,197,66,0.15); color: var(--gold); border: 1px solid rgba(245,197,66,0.25); }
+
+  .product-img {
+    width: 100%; aspect-ratio: 16/10;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+
+  .product-img svg { width: 100px; opacity: 0.35; transition: opacity .3s; }
+  .product-card:hover .product-img svg { opacity: 0.6; }
+
+  .product-img::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, var(--surface) 100%);
+  }
+
+  .product-body { padding: 20px; }
+
+  .product-tags {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .tag {
+    background: var(--bg3); color: var(--text3);
+    border-radius: 4px; padding: 2px 8px;
+    font-size: 0.7rem; font-weight: 500;
+  }
+
+  .product-name {
+    font-weight: 700; font-size: 1.05rem; margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .product-desc {
+    font-size: 0.82rem; color: var(--text2); line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  .product-specs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 20px;
+  }
+  .spec-item { font-size: 0.78rem; color: var(--text2); }
+  .spec-item strong { color: var(--text); display: block; font-size: 0.82rem; }
+
+  .product-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 16px; border-top: 1px solid var(--border);
+  }
+
+  .price { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+  .price-old { font-size: 0.85rem; color: var(--text3); text-decoration: line-through; margin-top: 1px; }
+
+  .add-btn {
+    background: var(--accent);
+    color: #fff; border: none;
+    padding: 10px 18px; border-radius: var(--radius-sm);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, transform .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .add-btn:hover { background: var(--accent2); }
+  .add-btn:active { transform: scale(0.96); }
+  .add-btn.added { background: var(--green); }
+
+  /* ─── CART SIDEBAR ─── */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .cart-sidebar {
+    position: fixed; top: 0; right: 0;
+    width: min(440px, 100vw); height: 100vh;
+    background: var(--bg2);
+    border-left: 1px solid var(--border2);
+    z-index: 201;
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform .35s cubic-bezier(.4,0,.2,1);
+  }
+  .cart-sidebar.open { transform: translateX(0); }
+
+  .cart-header {
+    padding: 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.2rem; }
+
+  .close-btn {
+    width: 36px; height: 36px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text2); border-radius: 50%;
+    cursor: pointer; font-size: 1.1rem; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .close-btn:hover { background: var(--bg3); color: var(--text); }
+
+  .cart-items { flex: 1; overflow-y: auto; padding: 16px 24px; }
+
+  .cart-empty {
+    text-align: center; padding: 60px 0;
+    color: var(--text3); font-size: 0.9rem;
+  }
+  .cart-empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4; }
+
+  .cart-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .cart-item-img {
+    width: 60px; height: 48px; border-radius: 8px;
+    background: var(--bg3); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cart-item-img svg { width: 32px; opacity: 0.4; }
+
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+  .cart-item-price { color: var(--accent2); font-weight: 700; font-size: 0.95rem; }
+
+  .cart-item-controls {
+    display: flex; align-items: center; gap: 10px; margin-top: 8px;
+  }
+
+  .qty-btn {
+    width: 26px; height: 26px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; cursor: pointer;
+    font-size: 0.9rem; display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .qty-btn:hover { background: var(--bg3); }
+
+  .qty-display { font-size: 0.88rem; font-weight: 600; min-width: 20px; text-align: center; }
+
+  .remove-btn {
+    background: none; border: none;
+    color: var(--text3); cursor: pointer;
+    font-size: 0.8rem; transition: color .2s;
+    margin-left: 4px;
+  }
+  .remove-btn:hover { color: var(--red); }
+
+  .cart-footer { padding: 20px 24px; border-top: 1px solid var(--border); }
+
+  .cart-total-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 0.88rem; color: var(--text2);
+  }
+  .cart-total-row.big {
+    font-size: 1.15rem; font-weight: 700; color: var(--text);
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .cart-total-row.big span:last-child { color: var(--accent2); }
+
+  .checkout-btn {
+    width: 100%; margin-top: 16px;
+    background: var(--accent); color: #fff; border: none;
+    padding: 14px; border-radius: var(--radius-sm);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: background .2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .checkout-btn:hover { background: var(--accent2); }
+  .checkout-btn:disabled { background: var(--surface); color: var(--text3); cursor: not-allowed; }
+
+  .secure-note {
+    text-align: center; margin-top: 10px;
+    font-size: 0.76rem; color: var(--text3);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+
+  /* ─── CHECKOUT MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 300;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+    padding: 20px;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    width: 100%; max-width: 520px;
+    max-height: 90vh; overflow-y: auto;
+    padding: 36px;
+    transform: scale(0.95) translateY(20px);
+    transition: transform .3s;
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.6rem; margin-bottom: 6px;
+  }
+  .modal-sub { color: var(--text2); font-size: 0.88rem; margin-bottom: 28px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 0.82rem; font-weight: 600; color: var(--text2); margin-bottom: 7px; display: block; }
+
+  .form-input {
+    width: 100%;
+    background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text); border-radius: var(--radius-sm);
+    padding: 12px 14px; font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.92rem; outline: none;
+    transition: border-color .2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .stripe-element {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    transition: border-color .2s;
+  }
+  .stripe-element.StripeElement--focus { border-color: var(--accent); }
+
+  .payment-icons {
+    display: flex; gap: 8px; margin-top: 8px; align-items: center;
+  }
+  .payment-icon {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 10px;
+    font-size: 0.75rem; font-weight: 600; color: var(--text2);
+  }
+
+  .order-summary {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 16px;
+    margin-bottom: 20px;
+  }
+  .order-summary-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 12px; }
+  .summary-line {
+    display: flex; justify-content: space-between;
+    font-size: 0.82rem; color: var(--text2);
+    padding: 4px 0;
+  }
+  .summary-line.total { color: var(--text); font-weight: 700; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 8px; }
+  .summary-line.total span:last-child { color: var(--accent2); }
+
+  .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+
+  .btn-cancel {
+    flex: 1; background: var(--surface); color: var(--text2);
+    border: 1px solid var(--border2); padding: 13px;
+    border-radius: var(--radius-sm); font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.92rem; font-weight: 600; cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-cancel:hover { color: var(--text); border-color: var(--text3); }
+
+  .btn-pay {
+    flex: 2; background: var(--accent); color: #fff; border: none;
+    padding: 13px; border-radius: var(--radius-sm);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    transition: background .2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-pay:hover { background: var(--accent2); }
+  .btn-pay:disabled { background: var(--surface); color: var(--text3); cursor: not-allowed; }
+
+  #payment-message {
+    font-size: 0.82rem; margin-top: 12px;
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    display: none;
+  }
+  #payment-message.error { background: rgba(240,90,90,0.1); color: var(--red); border: 1px solid rgba(240,90,90,0.25); display: block; }
+  #payment-message.success { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,212,160,0.25); display: block; }
+
+  /* Success screen */
+  .success-screen {
+    text-align: center; padding: 20px 0;
+  }
+  .success-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--green-dim); border: 2px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px; font-size: 2rem;
+  }
+
+  /* ─── FEATURES ─── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px; margin-top: 0;
+  }
+
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+    transition: border-color .2s;
+  }
+  .feature-card:hover { border-color: var(--border2); }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    background: var(--accent-glow); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; margin-bottom: 16px;
+  }
+
+  .feature-title { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+  .feature-desc { font-size: 0.83rem; color: var(--text2); line-height: 1.6; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 60px 5vw 40px;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 48px;
+  }
+  .footer-brand { display: flex; flex-direction: column; gap: 12px; }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; }
+  .footer-copy { font-size: 0.8rem; color: var(--text3); }
+  .footer-stripe { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text3); }
+
+  .footer-contacts { display: flex; flex-direction: column; gap: 16px; }
+  .footer-contacts-title {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 4px;
+  }
+  .footer-contact-card {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    transition: border-color .2s;
+  }
+  .footer-contact-card:hover { border-color: var(--accent); }
+  .contact-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent-glow);
+    border: 1px solid rgba(91,94,244,0.35);
+    color: var(--accent2); font-size: 0.78rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; letter-spacing: .02em;
+  }
+  .contact-details { display: flex; flex-direction: column; gap: 3px; }
+  .contact-name { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+  .contact-phone {
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--accent2); text-decoration: none;
+    transition: color .2s;
+  }
+  .contact-phone:hover { color: var(--green); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--surface); border: 1px solid var(--border2);
+    color: var(--text); padding: 12px 20px; border-radius: 100px;
+    font-size: 0.88rem; font-weight: 500;
+    z-index: 500; transition: transform .35s cubic-bezier(.4,0,.2,1);
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+  /* Scroll animations */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .5s; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .stats-bar { flex-direction: column; align-items: center; gap: 16px; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); padding: 16px 0; width: 100%; max-width: 100%; }
+    .stat-item:last-child { border-bottom: none; }
+    nav { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-inner { flex-direction: column; gap: 32px; }
+    .footer-contacts { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">⚡</div>
+    CoreVault
+  </a>
+  <nav>
+    <a onclick="scrollToSection('.section')">Каталог</a>
+    <a onclick="scrollToSection('#features')">Переваги</a>
+    <a onclick="scrollToSection('#contacts')">Контакти</a>
+  </nav>
+  <div class="header-right">
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Кошик
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid">
+    <div>
+      <div class="hero-badge">Нові надходження 2026</div>
+      <h1>Потужні <span>системні блоки</span> для будь-яких задач</h1>
+      <p class="hero-desc">Від бюджетних офісних рішень до топових геймерських станцій. Гарантія, швидка доставка, підтримка 24/7.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.querySelector('.section').scrollIntoView({behavior:'smooth'})">Переглянути каталог</button>
+        <button class="btn-outline" onclick="document.querySelector('#features').scrollIntoView({behavior:'smooth'})">Дізнатись більше</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="pc-card-hero">
+        <div class="pc-img-placeholder">
+          <img src="images/pc-pro-x.jpg" alt="CoreVault Pro X" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">
+          <svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="20" width="140" height="140" rx="10" fill="#5b5ef4" opacity=".3"/>
+            <rect x="50" y="40" width="100" height="80" rx="6" fill="#5b5ef4" opacity=".5"/>
+            <rect x="60" y="50" width="30" height="20" rx="3" fill="#7c7fff"/>
+            <rect x="100" y="50" width="40" height="8" rx="2" fill="#22d4a0" opacity=".7"/>
+            <rect x="100" y="64" width="30" height="8" rx="2" fill="#5b5ef4" opacity=".7"/>
+            <rect x="60" y="78" width="80" height="6" rx="2" fill="#5b5ef4" opacity=".4"/>
+            <rect x="60" y="90" width="60" height="6" rx="2" fill="#5b5ef4" opacity=".3"/>
+            <circle cx="100" cy="135" r="12" fill="#22d4a0" opacity=".3"/>
+            <circle cx="100" cy="135" r="6" fill="#22d4a0" opacity=".6"/>
+          </svg>
+        </div>
+        <div class="chip">Топ продажів</div>
+        <div class="hero-pc-name">CoreVault Pro X</div>
+        <div class="hero-pc-price">₴42 990</div>
+      </div>
+      <div class="float-badge top-right">
+        <span class="dot" style="background: var(--green)"></span>
+        В наявності
+      </div>
+      <div class="float-badge bottom-left">
+        <span class="dot" style="background: var(--accent)"></span>
+        RTX 4070 Ti
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num"><span id="cnt-pcs">120</span>+</div>
+    <div class="stat-label">Системних блоків</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span id="cnt-clients">4800</span></div>
+    <div class="stat-label">Задоволених клієнтів</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span id="cnt-warranty">3</span> роки</div>
+    <div class="stat-label">Офіційна гарантія</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span>24</span>/7</div>
+    <div class="stat-label">Технічна підтримка</div>
+  </div>
+</div>
+
+<!-- CATALOG -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">Каталог ПК</h2>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterProducts('all', this)">Всі</button>
+      <button class="filter-btn" onclick="filterProducts('office', this)">Офісні</button>
+      <button class="filter-btn" onclick="filterProducts('gaming', this)">Геймерські</button>
+      <button class="filter-btn" onclick="filterProducts('workstation', this)">Робочі станції</button>
+    </div>
+  </div>
+  <div class="products-grid" id="products-grid"></div>
+</div>
+
+<!-- FEATURES -->
+<div class="section" id="features">
+  <div class="section-header">
+    <h2 class="section-title">Чому CoreVault?</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🛡️</div>
+      <div class="feature-title">3 роки гарантії</div>
+      <div class="feature-desc">Офіційна гарантія на всі комплектуючі. Безкоштовний ремонт або заміна.</div>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Швидка доставка</div>
+      <div class="feature-desc">Доставка по всій Україні від 1 дня. Безкоштовно при замовленні від ₴20 000.</div>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Безпечна оплата</div>
+      <div class="feature-desc">Stripe — світовий лідер онлайн-платежів. Дані картки ніколи не зберігаємо.</div>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon">🛠️</div>
+      <div class="feature-title">Збірка під замовлення</div>
+      <div class="feature-desc">Зберемо ПК за вашою конфігурацією. Тестування перед відправкою.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER / CONTACTS -->
+<footer id="contacts">
+  <div class="footer-inner">
+
+    <div class="footer-brand">
+      <div class="footer-logo">⚡ CoreVault</div>
+      <div class="footer-copy">© 2026 CoreVault. Всі права захищено.</div>
+      <div class="footer-stripe">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Захищено Stripe
+      </div>
+    </div>
+
+    <div class="footer-contacts">
+      <div class="footer-contacts-title">Контакти</div>
+
+      <div class="footer-contact-card">
+        <div class="contact-avatar">АБ</div>
+        <div class="contact-details">
+          <div class="contact-name">Білецький Арсен</div>
+          <a href="tel:+380978979155" class="contact-phone">+380 97 897 91 55</a>
+        </div>
+      </div>
+
+      <div class="footer-contact-card">
+        <div class="contact-avatar">СА</div>
+        <div class="contact-details">
+          <div class="contact-name">С.А.</div>
+          <a href="tel:+3809740032" class="contact-phone">+380 97 400 32</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<!-- OVERLAY & CART -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <div class="cart-title">🛒 Кошик</div>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty">
+      <div class="cart-empty-icon">🛒</div>
+      Кошик порожній
+    </div>
+  </div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-total-row"><span>Підсумок</span><span id="cart-subtotal">₴0</span></div>
+    <div class="cart-total-row"><span>Доставка</span><span>Безкоштовно</span></div>
+    <div class="cart-total-row big"><span>Разом</span><span id="cart-total">₴0</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Оформити замовлення
+    </button>
+    <div class="secure-note">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Безпечна оплата через Stripe
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkout-modal">
+  <div class="modal" id="checkout-content">
+    <h2>Оформлення замовлення</h2>
+    <p class="modal-sub">Заповніть дані та оплатіть карткою</p>
+
+    <div id="order-summary-box" class="order-summary"></div>
+
+    <div class="form-group">
+      <label class="form-label">Ім'я та прізвище</label>
+      <input type="text" class="form-input" id="buyer-name" placeholder="Іван Петренко">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-input" id="buyer-email" placeholder="ivan@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Телефон</label>
+      <input type="tel" class="form-input" id="buyer-phone" placeholder="+380 XX XXX XXXX">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Адреса доставки</label>
+      <input type="text" class="form-input" id="buyer-address" placeholder="м. Київ, вул. Хрещатик, 1">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Дані картки</label>
+      <div id="card-element" class="stripe-element"></div>
+      <div class="payment-icons">
+        <div class="payment-icon">VISA</div>
+        <div class="payment-icon">Mastercard</div>
+        <div class="payment-icon">Apple Pay</div>
+      </div>
+    </div>
+
+    <div id="payment-message"></div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeCheckout()">Скасувати</button>
+      <button class="btn-pay" id="pay-btn" onclick="handlePayment()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Оплатити
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-dot"></span>
+  <span id="toast-msg">Товар додано до кошика</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const PRODUCTS = [
+  {
+    id: 1, category: 'gaming', badge: 'hot',
+    name: 'CoreVault Titan RTX',
+    image: 'pc-1x.jpg',        // ← твоє фото
+    desc: 'Флагманський геймерський ПК для 4K/144Hz геймплею.',
+    price: 89990,
+    oldPrice: 99990,
+    specs: { CPU: 'Intel i9-14900K', GPU: 'RTX 4090 24GB', RAM: 'DDR5 64GB', SSD: 'NVMe 2TB' }
+  },
+  {
+    id: 2, category: 'gaming', badge: 'new',
+    name: 'CoreVault Pro X',
+    image: 'pc-2x.jpg',
+    desc: 'Ідеальний баланс ціни та потужності. 1440p без компромісів.',
+    price: 42990,
+    specs: { CPU: 'AMD Ryzen 7 7800X3D', GPU: 'RTX 4070 Ti 12GB', RAM: 'DDR5 32GB', SSD: 'NVMe 1TB' }
+  },
+  {
+    id: 3, category: 'gaming', badge: null,
+    name: 'CoreVault Strike',
+    image: 'pc-3x.jpg',
+    desc: 'Бюджетний геймер для Full HD та eSports-дисциплін.',
+    price: 22990,
+    specs: { CPU: 'AMD Ryzen 5 7600', GPU: 'RX 7700 XT 12GB', RAM: 'DDR5 16GB', SSD: 'NVMe 512GB' }
+  },
+  {
+    id: 4, category: 'workstation', badge: 'new',
+    name: 'CoreVault Studio WS',
+    image: 'pc-4x.jpg',
+    desc: 'Потужна робоча станція для 3D, відеомонтажу та AI.',
+    price: 74990,
+    specs: { CPU: 'AMD Threadripper 7970X', GPU: 'RTX 4080 16GB', RAM: 'DDR5 128GB', SSD: '4TB NVMe' }
+  },
+  {
+    id: 5, category: 'workstation', badge: null,
+    name: 'CoreVault Creator',
+    image: 'pc-5x.jpg',
+    desc: 'Для дизайнерів, відеографів та 3D-художників.',
+    price: 48990,
+    oldPrice: 52990,
+    specs: { CPU: 'Intel i7-14700K', GPU: 'RTX 4070 Super', RAM: 'DDR5 64GB', SSD: 'NVMe 2TB' }
+  },
+  {
+    id: 6, category: 'office', badge: 'sale',
+    name: 'CoreVault Office Pro',
+    image: 'pc-6x.jpg',
+    desc: 'Надійний офісний ПК для щоденних задач та відеодзвінків.',
+    price: 9990,
+    oldPrice: 12990,
+    specs: { CPU: 'Intel i5-13400', GPU: 'Intel UHD 730', RAM: 'DDR4 16GB', SSD: 'SSD 512GB' }
+  },
+  {
+    id: 7, category: 'office', badge: null,
+    name: 'CoreVault Mini',
+    image: 'pc-7x.jpg',
+    desc: 'Компактний неттоп для офісу. Мінімальний шум, мінімум місця.',
+    price: 6990,
+    specs: { CPU: 'Intel N100', GPU: 'Intel UHD', RAM: 'DDR4 8GB', SSD: 'SSD 256GB' }
+  },
+  {
+    id: 8, category: 'gaming', badge: null,
+    name: 'CoreVault Ultra 4K',
+    image: 'pc-8x.jpg',
+    desc: 'Максимальні налаштування у будь-якій грі при 4K роздільності.',
+    price: 64990,
+    specs: { CPU: 'Intel i9-14900KF', GPU: 'RTX 4080 Super 16GB', RAM: 'DDR5 32GB', SSD: 'NVMe 2TB' }
+  }
+];
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let currentFilter = 'all';
+let stripe = null;
+let cardElement = null;
+
+// ═══════════════════════════════════════
+// STRIPE INIT — Replace with your publishable key
+// ═══════════════════════════════════════
+const STRIPE_PK = 'pk_test_51TNvB9D22Sm0pC5Lat8Xyh69Ll785EWYHgWGhc81YoC6mMDTBzgci8od7tk1sGLoFp8gijGM01XviJ0hlWphJrQX00mnj3Sxzu';
+
+function initStripe() {
+  try {
+    stripe = Stripe(STRIPE_PK);
+    const elements = stripe.elements({
+      appearance: {
+        theme: 'night',
+        variables: {
+          colorPrimary: '#5b5ef4',
+          colorBackground: '#18181f',
+          colorText: '#f0f0f8',
+          colorDanger: '#f05a5a',
+          fontFamily: 'Space Grotesk, sans-serif',
+          borderRadius: '8px',
+        }
+      }
+    });
+    cardElement = elements.create('card', {
+      style: {
+        base: {
+          color: '#f0f0f8',
+          fontFamily: "'Space Grotesk', sans-serif",
+          fontSize: '15px',
+          '::placeholder': { color: '#5c5c70' }
+        },
+        invalid: { color: '#f05a5a' }
+      }
+    });
+    cardElement.mount('#card-element');
+  } catch(e) {
+    console.log('Stripe: insert your publishable key');
+  }
+}
+
+// ═══════════════════════════════════════
+// RENDER PRODUCTS
+// ═══════════════════════════════════════
+const pcSVG = `<svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="30" y="15" width="140" height="130" rx="10" fill="#5b5ef4" opacity=".18"/>
+  <rect x="48" y="32" width="104" height="76" rx="6" fill="#5b5ef4" opacity=".35"/>
+  <rect x="58" y="42" width="28" height="18" rx="3" fill="#7c7fff" opacity=".8"/>
+  <rect x="96" y="42" width="44" height="7" rx="2" fill="#22d4a0" opacity=".7"/>
+  <rect x="96" y="55" width="34" height="7" rx="2" fill="#5b5ef4" opacity=".7"/>
+  <rect x="58" y="70" width="82" height="5" rx="2" fill="#5b5ef4" opacity=".35"/>
+  <rect x="58" y="80" width="62" height="5" rx="2" fill="#5b5ef4" opacity=".25"/>
+  <rect x="48" y="114" width="20" height="20" rx="4" fill="#22d4a0" opacity=".3"/>
+  <rect x="74" y="118" width="12" height="4" rx="2" fill="#5c5c70"/>
+  <rect x="74" y="126" width="16" height="4" rx="2" fill="#5c5c70"/>
+  <rect x="96" y="114" width="56" height="20" rx="4" fill="#5b5ef4" opacity=".2"/>
+</svg>`;
+
+function badgeHTML(b) {
+  if (!b) return '';
+  const map = { hot: ['badge-hot','🔥 Хіт'], new: ['badge-new','✨ Нове'], sale: ['badge-sale','💸 Акція'] };
+  const [cls, label] = map[b];
+  return `<div class="product-badge ${cls}">${label}</div>`;
+}
+
+function formatPrice(n) {
+  return '₴' + n.toLocaleString('uk-UA');
+}
+
+function renderProducts(filter = 'all') {
+  const grid = document.getElementById('products-grid');
+  const list = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
+
+  grid.innerHTML = list.map(p => `
+    <div class="product-card fade-in" data-id="${p.id}">
+      ${badgeHTML(p.badge)}
+      
+      <a href="product.html?id=${p.id}" style="display:block;text-decoration:none;">
+        <div class="product-img">
+          <img src="images/${p.image}" 
+               alt="${p.name}" 
+               style="width:100%; height:100%; object-fit:cover; border-radius:10px;">
+        </div>
+      </a>
+
+      <div class="product-body">
+        <div class="product-tags">
+          <span class="tag">${p.category === 'gaming' ? 'Геймінг' : p.category === 'office' ? 'Офіс' : 'Workstation'}</span>
+          ${p.specs.GPU ? `<span class="tag">${p.specs.GPU.split(' ')[0]}</span>` : ''}
+        </div>
+        <a href="product.html?id=${p.id}" style="text-decoration:none;">
+          <div class="product-name">${p.name}</div>
+        </a>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-specs">
+          ${Object.entries(p.specs).map(([k,v]) => `<div class="spec-item"><strong>${v}</strong>${k}</div>`).join('')}
+        </div>
+        <div class="product-footer">
+          <div>
+            <div class="price">${formatPrice(p.price)}</div>
+            ${p.oldPrice ? `<div class="price-old">${formatPrice(p.oldPrice)}</div>` : ''}
+          </div>
+          <button class="add-btn" id="add-btn-${p.id}" onclick="event.stopPropagation(); addToCart(${p.id})">
+            <span>+ Додати</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Анімація появи
+  setTimeout(() => {
+    document.querySelectorAll('.fade-in').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), i * 60);
+    });
+  }, 30);
+}
+
+function filterProducts(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(cat);
+}
+
+// ═══════════════════════════════════════
+// CART
+// ═══════════════════════════════════════
+function saveCart() {
+  localStorage.setItem('cart', JSON.stringify(cart));
+}
+function addToCart(id) {
+  cart = JSON.parse(localStorage.getItem('cart')) || [];
+  const product = PRODUCTS.find(p => p.id === id);
+  const existing = cart.find(i => i.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ ...product, qty: 1 });
+  }
+  saveCart();
+  updateCartUI();
+  showToast(`${product.name} — додано до кошика`);
+
+  // Animate button
+  const btn = document.getElementById(`add-btn-${id}`);
+  if (btn) {
+    btn.classList.add('added');
+    btn.querySelector('span').textContent = '✓ Додано';
+    setTimeout(() => {
+      btn.classList.remove('added');
+      btn.querySelector('span').textContent = '+ Додати';
+    }, 1500);
+  }
+
+  // Bump counter
+  const cnt = document.getElementById('cart-count');
+  cnt.classList.remove('bump');
+  void cnt.offsetWidth;
+  cnt.classList.add('bump');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+  updateCartUI();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+  saveCart();
+  updateCartUI();
+}
+
+function getCartTotal() {
+  return cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+}
+
+function getCartCount() {
+  return cart.reduce((sum, i) => sum + i.qty, 0);
+}
+
+function updateCartUI() {
+  const count = getCartCount();
+  document.getElementById('cart-count').textContent = count;
+
+  const itemsEl = document.getElementById('cart-items');
+  const footer = document.getElementById('cart-footer');
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div>Кошик порожній</div>`;
+    footer.style.display = 'none';
+  } else {
+    itemsEl.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-img">
+          <img src="images/${item.image}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" onerror="this.style.display='none';this.parentElement.innerHTML='${pcSVG}
+        </div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">${formatPrice(item.price)}</div>
+          <div class="cart-item-controls">
+            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+            <span class="qty-display">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            <button class="remove-btn" onclick="removeFromCart(${item.id})">✕ Видалити</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    footer.style.display = 'block';
+    const total = getCartTotal();
+    document.getElementById('cart-subtotal').textContent = formatPrice(total);
+    document.getElementById('cart-total').textContent = formatPrice(total);
+  }
+}
+
+function openCart() {
+  document.getElementById('cart-sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart() {
+  document.getElementById('cart-sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ═══════════════════════════════════════
+// CHECKOUT
+// ═══════════════════════════════════════
+function openCheckout() {
+  closeCart();
+  // Build order summary
+  const summaryBox = document.getElementById('order-summary-box');
+  const total = getCartTotal();
+  summaryBox.innerHTML = `
+    <div class="order-summary-title">Ваше замовлення</div>
+    ${cart.map(i => `
+      <div class="summary-line">
+        <span>${i.name} × ${i.qty}</span>
+        <span>${formatPrice(i.price * i.qty)}</span>
+      </div>
+    `).join('')}
+    <div class="summary-line total">
+      <span>Разом</span>
+      <span>${formatPrice(total)}</span>
+    </div>
+  `;
+  document.getElementById('payment-message').className = '';
+  document.getElementById('payment-message').style.display = 'none';
+  document.getElementById('checkout-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  if (!cardElement) initStripe();
+}
+
+function closeCheckout() {
+  document.getElementById('checkout-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+async function handlePayment() {
+  const name = document.getElementById('buyer-name').value.trim();
+  const email = document.getElementById('buyer-email').value.trim();
+  const phone = document.getElementById('buyer-phone').value.trim();
+  const address = document.getElementById('buyer-address').value.trim();
+
+  if (!name || !email) {
+    showPaymentMsg("Будь ласка, заповніть ім'я та email", 'error');
+    return;
+  }
+
+  if (!stripe || !cardElement) {
+    showPaymentMsg('Помилка ініціалізації Stripe. Перевірте публічний ключ.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('pay-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span style="animation:spin 1s linear infinite;display:inline-block">⏳</span> Обробка...';
+
+  try {
+    // 1. Запит до локального сервера — створити PaymentIntent
+    const res = await fetch('/api/create-payment-intent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: getCartTotal() * 100 }) // гривні → копійки
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Помилка сервера');
+    }
+
+    const { clientSecret } = await res.json();
+
+    // 2. Підтвердження оплати картою через Stripe
+    const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      payment_method: {
+        card: cardElement,
+        billing_details: {
+          name,
+          email,
+          phone,
+          address: { line1: address }
+        }
+      }
+    });
+
+    if (error) {
+      // Картка відхилена або інша помилка
+      showPaymentMsg(error.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Оплатити`;
+    } else if (paymentIntent.status === 'succeeded') {
+      // Оплата успішна — гроші списані
+      showSuccessScreen(name, email);
+    } else {
+      showPaymentMsg('Невідомий статус оплати. Спробуйте ще раз.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Оплатити';
+    }
+
+  } catch(e) {
+    showPaymentMsg('Помилка з\'єднання з сервером. Переконайтесь що server.js запущено.', 'error');
+    btn.disabled = false;
+    btn.innerHTML = 'Оплатити';
+  }
+}
+
+function showPaymentMsg(msg, type) {
+  const el = document.getElementById('payment-message');
+  el.textContent = msg;
+  el.className = type;
+  el.style.display = 'block';
+}
+
+function showSuccessScreen(name, email) {
+  const content = document.getElementById('checkout-content');
+  const orderNum = Math.floor(Math.random() * 90000) + 10000;
+  content.innerHTML = `
+    <div class="success-screen">
+      <div class="success-icon">✅</div>
+      <h2>Замовлення прийнято!</h2>
+      <p style="color: var(--text2); margin: 10px 0 20px; font-size: 0.95rem;">
+        Дякуємо, <strong>${name}</strong>! Підтвердження надіслано на ${email || 'вашу пошту'}.
+      </p>
+      <div style="background:var(--bg3);border-radius:10px;padding:16px;margin-bottom:24px;">
+        <div style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">Номер замовлення</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--accent2)">#CV-${orderNum}</div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text3);margin-bottom:24px;">
+        Очікуйте дзвінок менеджера протягом 1 робочого дня для підтвердження та уточнення деталей доставки.
+      </p>
+      <button class="btn-primary" style="width:100%" onclick="closeCheckout();cart=[];saveCart();updateCartUI();">
+        Чудово! Продовжити покупки
+      </button>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let toastTimeout;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════
+// SCROLL OBSERVER
+// ═══════════════════════════════════════
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+// ═══════════════════════════════════════
+// COUNTER ANIMATION
+// ═══════════════════════════════════════
+function animateCounter(el, target, duration = 1200) {
+  let start = null;
+  const step = (ts) => {
+    if (!start) start = ts;
+    const progress = Math.min((ts - start) / duration, 1);
+    el.textContent = Math.floor(progress * target);
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target;
+  };
+  requestAnimationFrame(step);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  cart = JSON.parse(localStorage.getItem('cart')) || [];
+  updateCartUI();
+  renderProducts();
+  function renderProducts(filter = 'all') {
+  const grid = document.getElementById('products-grid');
+  const list = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
+
+  grid.innerHTML = list.map(p => `
+    <div class="product-card fade-in" data-id="${p.id}">
+      ${badgeHTML(p.badge)}
+      
+      <a href="product.html?id=${p.id}" class="product-link">
+        <div class="product-img">
+          <img src="images/${p.image}" 
+               alt="${p.name}" 
+               style="width:100%; height:100%; object-fit:cover; border-radius:10px;">
+        </div>
+      </a>
+
+      <div class="product-body">
+        <div class="product-tags">
+          <span class="tag">${p.category === 'gaming' ? 'Геймінг' : p.category === 'office' ? 'Офіс' : 'Workstation'}</span>
+          ${p.specs.GPU ? `<span class="tag">${p.specs.GPU.split(' ')[0]}</span>` : ''}
+        </div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-specs">
+          ${Object.entries(p.specs).map(([k,v]) => `<div class="spec-item"><strong>${v}</strong>${k}</div>`).join('')}
+        </div>
+        <div class="product-footer">
+          <div>
+            <div class="price">${formatPrice(p.price)}</div>
+            ${p.oldPrice ? `<div class="price-old">${formatPrice(p.oldPrice)}</div>` : ''}
+          </div>
+          <button class="add-btn" onclick="event.stopImmediatePropagation(); addToCart(${p.id})">
+            <span>+ Додати</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Анімація
+  setTimeout(() => {
+    document.querySelectorAll('.fade-in').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), i * 60);
+    });
+  }, 30);
+}
+
+  // Observe feature cards
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Animate stats when visible
+  const statsSection = document.querySelector('.stats-bar');
+  let animated = false;
+  const statsObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !animated) {
+      animated = true;
+      aanimateCounter(document.getElementById('cnt-pcs'), 120);
+      animateCounter(document.getElementById('cnt-clients'), 4800);
+      animateCounter(document.getElementById('cnt-warranty'), 3, 800);
+    }
+  }, { threshold: 0.5 });
+  statsObserver.observe(statsSection);
+
+  // Re-observe cards after filter change
+  const origFilter = filterProducts;
+});
+
+// CSS keyframe for spin
+const style = document.createElement('style');
+style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+document.head.appendChild(style);
+// Плавний скрол з урахуванням шапки
+function scrollToSection(selector) {
+  const element = document.querySelector(selector);
+  if (!element) return;
+  const headerHeight = 80;
+  const offsetPosition = element.getBoundingClientRect().top + window.scrollY - headerHeight;
+  window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
